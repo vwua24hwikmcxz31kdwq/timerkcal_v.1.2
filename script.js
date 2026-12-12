@@ -134,6 +134,8 @@ const state = {
 ===================================================== */
 
 const DOM = {
+    const numberSizeValue = document.getElementById("numberSizeValue");
+    const labelSizeValue = document.getElementById("labelSizeValue");
     canvas: document.getElementById("timerCanvas"),
 
     target: document.getElementById("targetKcal"),
