@@ -713,26 +713,59 @@ function initializeColorControls() {
    11. TYPOGRAPHY CONTROLS
 ===================================================== */
 
+
 function initializeTypographyControls() {
+
+    // NUMBER SIZE
     if (DOM.numberSize) {
+        state.typography.numberSize =
+            Number(DOM.numberSize.value) || 92;
+
+        if (numberSizeValue) {
+            numberSizeValue.textContent =
+                `${state.typography.numberSize} px`;
+        }
+
         DOM.numberSize.addEventListener("input", () => {
             state.typography.numberSize =
                 clamp(Number(DOM.numberSize.value), 20, 300);
 
+            if (numberSizeValue) {
+                numberSizeValue.textContent =
+                    `${state.typography.numberSize} px`;
+            }
+
             drawTimer();
         });
     }
 
+    // LABEL SIZE
     if (DOM.labelSize) {
+        state.typography.labelSize =
+            Number(DOM.labelSize.value) || 25;
+
+        if (labelSizeValue) {
+            labelSizeValue.textContent =
+                `${state.typography.labelSize} px`;
+        }
+
         DOM.labelSize.addEventListener("input", () => {
             state.typography.labelSize =
                 clamp(Number(DOM.labelSize.value), 10, 150);
 
+            if (labelSizeValue) {
+                labelSizeValue.textContent =
+                    `${state.typography.labelSize} px`;
+            }
+
             drawTimer();
         });
     }
 
+    // FONT FAMILY
     if (DOM.font) {
+        state.typography.font = getFontName(DOM.font.value);
+
         DOM.font.addEventListener("change", () => {
             state.typography.font = getFontName(DOM.font.value);
             drawTimer();
