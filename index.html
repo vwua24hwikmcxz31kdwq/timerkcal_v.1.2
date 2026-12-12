@@ -588,22 +588,5 @@
 
   <!-- JAVASCRIPT -->
   <script src="script.js"></script>
-
-  <!-- COLOR PALETTE INITIALIZATION -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll("[data-color-panel]").forEach(panel => {
-        const item = panel.dataset.colorItem;
-
-        if (
-          typeof createColorPalette === "function" &&
-          item
-        ) {
-          createColorPalette(panel, item);
-        }
-      });
-    });
-  </script>
-
 </body>
 </html>
