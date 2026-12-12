@@ -438,95 +438,79 @@
              TYPOGRAPHY SETTINGS
         ====================================== -->
 
-        <section class="control-section">
+        
+<!-- TYPOGRAPHY SETTINGS -->
 
-            <div class="section-heading">
-                <span class="section-number">05</span>
-                <h2>TYPOGRAPHY SETTINGS</h2>
-            </div>
+<section class="control-section">
 
+    <div class="section-heading">
+        <span class="section-number">05</span>
+        <h2>TYPOGRAPHY SETTINGS</h2>
+    </div>
 
-            <!-- NUMBER SIZE -->
+    <!-- NUMBER SIZE -->
+    <div class="range-setting">
 
-            <div class="range-setting">
+        <div class="range-header">
+            <label for="numberSize">KCAL NUMBER SIZE</label>
 
-                <div class="range-header">
-                    <label for="numberSize">
-                        KCAL NUMBER SIZE
-                    </label>
+            <span class="range-value" id="numberSizeValue">
+                92 px
+            </span>
+        </div>
 
-                    <span class="range-value" id="numberSizeValue">
-                        92
-                    </span>
-                </div>
+        <input
+            type="range"
+            id="numberSize"
+            min="20"
+            max="300"
+            value="92"
+            step="1"
+        >
 
-                <input
-                    type="range"
-                    id="numberSize"
-                    min="20"
-                    max="300"
-                    value="92"
-                >
+    </div>
 
-            </div>
+    <!-- LABEL SIZE -->
+    <div class="range-setting">
 
+        <div class="range-header">
+            <label for="labelSize">KCAL LABEL SIZE</label>
 
-            <!-- LABEL SIZE -->
+            <span class="range-value" id="labelSizeValue">
+                25 px
+            </span>
+        </div>
 
-            <div class="range-setting">
+        <input
+            type="range"
+            id="labelSize"
+            min="10"
+            max="150"
+            value="25"
+            step="1"
+        >
 
-                <div class="range-header">
-                    <label for="labelSize">
-                        KCAL LABEL SIZE
-                    </label>
+    </div>
 
-                    <span class="range-value" id="labelSizeValue">
-                        25
-                    </span>
-                </div>
+    <!-- FONT SELECT -->
+    <div class="input-group">
 
-                <input
-                    type="range"
-                    id="labelSize"
-                    min="10"
-                    max="150"
-                    value="25"
-                >
+        <label for="fontSelect">FONT FAMILY</label>
 
-            </div>
+        <select id="fontSelect">
+            <option value="Arial">Arial</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Tahoma">Tahoma</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Impact">Impact</option>
+            <option value="Orbitron">Orbitron</option>
+            <option value="Rajdhani">Rajdhani</option>
+            <option value="Courier New">Courier New</option>
+        </select>
 
+    </div>
 
-            <!-- FONT SELECT -->
-
-            <div class="input-group">
-
-                <label for="fontSelect">
-                    FONT FAMILY
-                </label>
-
-                <select id="fontSelect">
-
-                    <option value="Arial">Arial</option>
-
-                    <option value="Verdana">Verdana</option>
-
-                    <option value="Tahoma">Tahoma</option>
-
-                    <option value="Georgia">Georgia</option>
-
-                    <option value="Impact">Impact</option>
-
-                    <option value="Orbitron">Orbitron</option>
-
-                    <option value="Rajdhani">Rajdhani</option>
-
-                    <option value="Courier New">Courier New</option>
-
-                </select>
-
-            </div>
-
-        </section>
+</section>
 
 
         <!-- =====================================
