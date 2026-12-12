@@ -1065,3 +1065,332 @@ document.addEventListener(
     "DOMContentLoaded",
     initApp
 );
+
+/* ==========================================
+   KCAL TIMER - FIX COLOR & TYPOGRAPHY
+========================================== */
+
+const COLOR_OPTIONS = [
+  { name: "Red", value: "#FF3030" },
+  { name: "Yellow", value: "#FFD600" },
+  { name: "Green", value: "#00C853" },
+  { name: "Dark Blue", value: "#003B8E" },
+  { name: "Light Blue", value: "#8CCFF4" },
+  { name: "Black", value: "#000000" },
+  { name: "White", value: "#FFFFFF" },
+  { name: "Orange", value: "#FF8A27" },
+  { name: "Light Green", value: "#8BC34A" },
+  { name: "Purple", value: "#9C27B0" },
+  { name: "Pink", value: "#FF69B4" },
+  { name: "Gray", value: "#808080" }
+];
+
+
+/* ==========================================
+   1. CREATE COLOR PALETTE
+========================================== */
+
+function createColorPalette(container, item) {
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  COLOR_OPTIONS.forEach(color => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "color-option";
+    button.style.backgroundColor = color.value;
+    button.title = color.name;
+    button.setAttribute("aria-label", color.name);
+
+    button.addEventListener("click", () => {
+      applyTimerColor(item, color.value);
+
+      container.querySelectorAll(".color-option")
+        .forEach(option => option.classList.remove("active"));
+
+      button.classList.add("active");
+    });
+
+    container.appendChild(button);
+  });
+
+  // Transparan hanya tersedia untuk background.
+  if (item === "background") {
+    const transparentButton = document.createElement("button");
+
+    transparentButton.type = "button";
+    transparentButton.className =
+      "color-option transparent-option";
+
+    transparentButton.textContent = "NONE";
+    transparentButton.title = "Transparent background";
+    transparentButton.setAttribute(
+      "aria-label",
+      "Transparent background"
+    );
+
+    transparentButton.addEventListener("click", () => {
+      applyTimerColor(item, "transparent");
+
+      container.querySelectorAll(".color-option")
+        .forEach(option => option.classList.remove("active"));
+
+      transparentButton.classList.add("active");
+    });
+
+    container.appendChild(transparentButton);
+  }
+}
+
+
+/* ==========================================
+   2. APPLY COLOR
+========================================== */
+
+function applyTimerColor(item, color) {
+  if (!state || !state.colors) return;
+
+  if (!["circle", "progress", "background", "text"].includes(item)) {
+    return;
+  }
+
+  state.colors[item] = color;
+
+  if (typeof drawTimer === "function") {
+    drawTimer();
+  }
+
+  // Update preview swatch.
+  const previewMap = {
+    circle: ".circle-preview",
+    progress: ".progress-preview",
+    background: ".background-preview",
+    text: ".text-preview"
+  };
+
+  const preview = document.querySelector(previewMap[item]);
+
+  if (preview) {
+    if (color === "transparent") {
+      preview.style.background =
+        "repeating-conic-gradient(#fff 0% 25%, #888 0% 50%) 50% / 12px 12px";
+    } else {
+      preview.style.background = color;
+    }
+  }
+
+  if (typeof notify === "function") {
+    notify(
+      "COLOR UPDATED",
+      item.toUpperCase() + " color berhasil diubah.",
+      "success"
+    );
+  }
+}
+
+
+/* ==========================================
+   3. COLOR PANEL OPEN / CLOSE
+========================================== */
+
+function initializeColorControls() {
+  const triggers = document.querySelectorAll(
+    "[data-color-trigger]"
+  );
+
+  triggers.forEach(trigger => {
+    if (trigger.dataset.initialized === "true") return;
+
+    trigger.dataset.initialized = "true";
+
+    trigger.addEventListener("click", () => {
+      const panel = trigger.parentElement.querySelector(
+        "[data-color-panel]"
+      );
+
+      if (!panel) return;
+
+      const isOpen = !panel.hidden;
+
+      // Tutup panel lain terlebih dahulu.
+      document.querySelectorAll("[data-color-panel]")
+        .forEach(otherPanel => {
+          otherPanel.hidden = true;
+
+          const otherTrigger =
+            otherPanel.parentElement.querySelector(
+              "[data-color-trigger]"
+            );
+
+          if (otherTrigger) {
+            otherTrigger.setAttribute(
+              "aria-expanded",
+              "false"
+            );
+          }
+        });
+
+      // Buka panel yang diklik jika sebelumnya tertutup.
+      if (!isOpen) {
+        panel.hidden = false;
+
+        trigger.setAttribute(
+          "aria-expanded",
+          "true"
+        );
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-color-panel]")
+    .forEach(panel => {
+      const item = panel.dataset.colorItem;
+
+      createColorPalette(panel, item);
+    });
+}
+
+
+/* ==========================================
+   4. TYPOGRAPHY CONTROLS
+========================================== */
+
+function initializeTypographyControls() {
+  const numberSize = document.getElementById("numberSize");
+  const labelSize = document.getElementById("labelSize");
+  const fontSelect = document.getElementById("fontSelect");
+
+  if (!state.typography) return;
+
+  // NUMBER FONT SIZE
+  if (numberSize) {
+    numberSize.addEventListener("input", () => {
+      const value = Number(numberSize.value);
+
+      if (!Number.isFinite(value)) return;
+
+      state.typography.numberSize = Math.min(
+        300,
+        Math.max(20, value)
+      );
+
+      drawTimer();
+    });
+  }
+
+  // LABEL FONT SIZE
+  if (labelSize) {
+    labelSize.addEventListener("input", () => {
+      const value = Number(labelSize.value);
+
+      if (!Number.isFinite(value)) return;
+
+      state.typography.labelSize = Math.min(
+        150,
+        Math.max(10, value)
+      );
+
+      drawTimer();
+    });
+  }
+
+  // FONT FAMILY
+  if (fontSelect) {
+    fontSelect.addEventListener("change", async () => {
+      const selectedFont = fontSelect.value;
+
+      state.typography.font = selectedFont;
+
+      if (document.fonts && selectedFont.includes("Orbitron")) {
+        await document.fonts.load('16px "Orbitron"');
+      }
+
+      if (document.fonts && selectedFont.includes("Rajdhani")) {
+        await document.fonts.load('16px "Rajdhani"');
+      }
+
+      drawTimer();
+
+      if (typeof notify === "function") {
+        notify(
+          "FONT UPDATED",
+          "Jenis font berhasil diubah.",
+          "success"
+        );
+      }
+    });
+  }
+}
+
+
+/* ==========================================
+   5. RESTART BUTTON FIX
+========================================== */
+
+function initializeRestartButton() {
+  const restartButton = document.getElementById(
+    "restartButton"
+  );
+
+  if (!restartButton) return;
+
+  restartButton.disabled = false;
+
+  restartButton.addEventListener("click", () => {
+    if (typeof restartTimer === "function") {
+      restartTimer();
+    }
+  });
+}
+
+
+/* ==========================================
+   6. CONTROL BUTTON STATE FIX
+========================================== */
+
+function updateControlButtons() {
+  const playButton = document.getElementById("playButton");
+  const pauseButton = document.getElementById("pauseButton");
+  const resumeButton = document.getElementById("resumeButton");
+  const restartButton = document.getElementById("restartButton");
+
+  if (!playButton || !pauseButton || !resumeButton || !restartButton) {
+    return;
+  }
+
+  const status = state.status;
+
+  playButton.disabled = status === "RUNNING" || status === "PAUSED";
+
+  pauseButton.disabled = status !== "RUNNING";
+
+  resumeButton.disabled = status !== "PAUSED";
+
+  // Restart selalu dapat digunakan.
+  restartButton.disabled = false;
+}
+
+
+/* ==========================================
+   7. INITIALIZE FIXES
+========================================== */
+
+function initializeKcalFixes() {
+  initializeColorControls();
+  initializeTypographyControls();
+  initializeRestartButton();
+
+  updateControlButtons();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeKcalFixes,
+    { once: true }
+  );
+} else {
+  initializeKcalFixes();
+}
