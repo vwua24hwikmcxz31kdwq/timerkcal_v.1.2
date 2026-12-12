@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="description"
+    content="KCAL TIMER GENERATOR - Buat animasi penghitung KCAL untuk kebutuhan editing video workout."
+  >
+
+  <meta name="theme-color" content="#050b14">
+
+  <title>KCAL TIMER GENERATOR</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- MATRIX BACKGROUND -->
+  <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-brand">
+
+      <img
+        src="https://i.supaimg.com/675f619a-0bbe-4fe5-b0c7-85cd3b7af549/432f18d7-79b0-4b03-937c-9e0051fd8b53.png"
+        alt="KCAL TIMER Logo"
+        class="brand-logo"
+      >
+
+      <div class="brand-text">
+        <h1>KCAL TIMER</h1>
+        <p>bahan editing vidiomu</p>
+      </div>
+
+    </div>
+
+    <div class="header-status">
+      <span class="status-indicator"></span>
+      <span>SYSTEM ONLINE</span>
+    </div>
+  </header>
+
+
+  <!-- NOTIFICATION -->
+  <div
+    id="notification"
+    class="notification"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="notification-icon" aria-hidden="true">
+      <span>!</span>
+    </div>
+
+    <div class="notification-content">
+      <strong id="notificationTitle">SYSTEM READY</strong>
+      <p id="notificationMessage">
+        KCAL Timer Generator siap digunakan.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="notification-close"
+      aria-label="Tutup notifikasi"
+      onclick="this.parentElement.classList.remove('show')"
+    >
+      ×
+    </button>
+  </div>
+
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+
+    <!-- INTRO -->
+    <section class="intro-section">
+      <div class="section-tag">
+        <span class="tag-line"></span>
+        VISUAL TIMER GENERATOR
+      </div>
+
+      <h2>
+        CREATE YOUR
+        <span>KCALS</span>
+        ANIMATION
+      </h2>
+
+      <p>
+        Buat animasi penghitung KCAL untuk kebutuhan editing video
+        workout dengan tampilan yang bisa kamu atur sendiri.
+      </p>
+    </section>
+
+
+    <!-- TIMER PREVIEW -->
+    <section class="panel preview-panel">
+
+      <div class="panel-heading">
+        <div>
+          <span class="panel-index">01 / PREVIEW</span>
+          <h3>LIVE TIMER PREVIEW</h3>
+        </div>
+
+        <span class="preview-live">
+          <span class="status-indicator"></span>
+          LIVE
+        </span>
+      </div>
+
+      <div class="preview-stage">
+
+        <div class="preview-frame" id="previewFrame">
+          <canvas
+            id="timerCanvas"
+            width="1080"
+            height="1080"
+            aria-label="Pratinjau animasi penghitung KCAL"
+          ></canvas>
+        </div>
+
+      </div>
+
+      <div class="preview-caption">
+        <span>RENDER ENGINE</span>
+        <span>CANVAS 2D</span>
+      </div>
+
+    </section>
+
+
+    <!-- TIMER CONTROLS -->
+    <section class="panel controls-panel">
+
+      <div class="panel-heading">
+        <div>
+          <span class="panel-index">02 / CONFIGURATION</span>
+          <h3>TIMER SETTINGS</h3>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+
+        <div class="form-group">
+          <label for="targetKcal">
+            TARGET KCAL
+          </label>
+
+          <div class="input-wrapper">
+            <input
+              type="number"
+              id="targetKcal"
+              min="0.1"
+              step="0.1"
+              value="235.5"
+              placeholder="Contoh: 235.5"
+            >
+
+            <span class="input-unit">KCAL</span>
+          </div>
+
+          <small>Jumlah KCAL yang ingin ditampilkan.</small>
+        </div>
+
+
+        <div class="form-group">
+          <label for="durationMinutes">
+            DURATION
+          </label>
+
+          <div class="input-wrapper">
+            <input
+              type="number"
+              id="durationMinutes"
+              min="0.01"
+              step="0.1"
+              value="10"
+              placeholder="Contoh: 10"
+            >
+
+            <span class="input-unit">MIN</span>
+          </div>
+
+          <small>Durasi animasi dalam menit.</small>
+        </div>
+
+
+        <div class="form-group ratio-group">
+          <label for="ratioSelect">
+            VIDEO RATIO
+          </label>
+
+          <select id="ratioSelect">
+            <option value="1:1">1:1 — Square</option>
+            <option value="16:9">16:9 — Landscape</option>
+            <option value="9:16">9:16 — Portrait</option>
+            <option value="4:3">4:3 — Standard</option>
+          </select>
+
+          <small>Menentukan ukuran kanvas hasil ekspor.</small>
+        </div>
+
+      </div>
+
+
+      <!-- TIMER BUTTONS -->
+      <div class="control-divider"></div>
+
+      <div class="control-heading">
+        <h4>TIMER CONTROL</h4>
+        <span>PLAY / PAUSE / RESUME</span>
+      </div>
+
+      <div class="timer-buttons">
+
+        <button
+          type="button"
+          id="playButton"
+          class="action-button play-button"
+        >
+          <span class="button-icon" aria-hidden="true">▶</span>
+          <span>PLAY</span>
+        </button>
+
+        <button
+          type="button"
+          id="pauseButton"
+          class="action-button pause-button"
+          disabled
+        >
+          <span class="button-icon" aria-hidden="true">Ⅱ</span>
+          <span>PAUSE</span>
+        </button>
+
+        <button
+          type="button"
+          id="resumeButton"
+          class="action-button resume-button"
+          disabled
+        >
+          <span class="button-icon" aria-hidden="true">↻</span>
+          <span>RESUME</span>
+        </button>
+
+        <button
+          type="button"
+          id="restartButton"
+          class="action-button restart-button"
+          disabled
+        >
+          <span class="button-icon" aria-hidden="true">⟲</span>
+          <span>RESTART</span>
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- APPEARANCE SETTINGS -->
+    <section class="panel appearance-panel">
+
+      <div class="panel-heading">
+        <div>
+          <span class="panel-index">03 / CUSTOMIZATION</span>
+          <h3>APPEARANCE SETTINGS</h3>
+        </div>
+      </div>
+
+
+      <!-- COLOR CUSTOMIZATION -->
+      <div class="custom-section">
+
+        <div class="custom-heading">
+          <h4>COLOR CUSTOMIZATION</h4>
+          <span>12 COLORS + TRANSPARENT</span>
+        </div>
+
+        <p class="section-description">
+          Pilih kategori warna untuk membuka pilihan warna yang tersedia.
+        </p>
+
+
+        <div class="color-settings-grid">
+
+          <!-- CIRCLE COLOR -->
+          <div class="color-setting">
+
+            <button
+              type="button"
+              class="color-trigger"
+              data-color-trigger
+              aria-expanded="false"
+            >
+              <span class="color-preview circle-preview"></span>
+
+              <span class="color-trigger-text">
+                <strong>CIRCLE COLOR</strong>
+                <small>Warna lingkaran utama</small>
+              </span>
+
+              <span class="trigger-arrow">⌄</span>
+            </button>
+
+            <div
+              class="color-palette"
+              data-color-panel
+              data-color-item="circle"
+              hidden
+            ></div>
+
+          </div>
+
+
+          <!-- PROGRESS COLOR -->
+          <div class="color-setting">
+
+            <button
+              type="button"
+              class="color-trigger"
+              data-color-trigger
+              aria-expanded="false"
+            >
+              <span class="color-preview progress-preview"></span>
+
+              <span class="color-trigger-text">
+                <strong>PROGRESS COLOR</strong>
+                <small>Warna ring progres</small>
+              </span>
+
+              <span class="trigger-arrow">⌄</span>
+            </button>
+
+            <div
+              class="color-palette"
+              data-color-panel
+              data-color-item="progress"
+              hidden
+            ></div>
+
+          </div>
+
+
+          <!-- BACKGROUND COLOR -->
+          <div class="color-setting">
+
+            <button
+              type="button"
+              class="color-trigger"
+              data-color-trigger
+              aria-expanded="false"
+            >
+              <span class="color-preview background-preview"></span>
+
+              <span class="color-trigger-text">
+                <strong>BACKGROUND COLOR</strong>
+                <small>Termasuk pilihan transparan</small>
+              </span>
+
+              <span class="trigger-arrow">⌄</span>
+            </button>
+
+            <div
+              class="color-palette"
+              data-color-panel
+              data-color-item="background"
+              hidden
+            ></div>
+
+          </div>
+
+
+          <!-- NUMBER COLOR -->
+          <div class="color-setting">
+
+            <button
+              type="button"
+              class="color-trigger"
+              data-color-trigger
+              aria-expanded="false"
+            >
+              <span class="color-preview text-preview"></span>
+
+              <span class="color-trigger-text">
+                <strong>NUMBER COLOR</strong>
+                <small>Warna angka dan label KCAL</small>
+              </span>
+
+              <span class="trigger-arrow">⌄</span>
+            </button>
+
+            <div
+              class="color-palette"
+              data-color-panel
+              data-color-item="text"
+              hidden
+            ></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- TYPOGRAPHY -->
+      <div class="control-divider"></div>
+
+      <div class="custom-section">
+
+        <div class="custom-heading">
+          <h4>TYPOGRAPHY SETTINGS</h4>
+          <span>FONT CUSTOMIZATION</span>
+        </div>
+
+        <div class="typography-grid">
+
+          <div class="form-group">
+            <label for="numberSize">
+              NUMBER FONT SIZE
+            </label>
+
+            <div class="input-wrapper">
+              <input
+                type="number"
+                id="numberSize"
+                min="20"
+                max="300"
+                value="92"
+              >
+
+              <span class="input-unit">PX</span>
+            </div>
+          </div>
+
+
+          <div class="form-group">
+            <label for="labelSize">
+              LABEL FONT SIZE
+            </label>
+
+            <div class="input-wrapper">
+              <input
+                type="number"
+                id="labelSize"
+                min="10"
+                max="150"
+                value="25"
+              >
+
+              <span class="input-unit">PX</span>
+            </div>
+          </div>
+
+
+          <div class="form-group font-group">
+            <label for="fontSelect">
+              FONT FAMILY
+            </label>
+
+            <select id="fontSelect">
+              <option value="Arial">Arial</option>
+              <option value="Verdana">Verdana</option>
+              <option value="Tahoma">Tahoma</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Impact">Impact</option>
+              <option value="'Orbitron', sans-serif">Orbitron</option>
+              <option value="'Rajdhani', sans-serif">Rajdhani</option>
+              <option value="'Courier New', monospace">Courier New</option>
+            </select>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- EXPORT SECTION -->
+    <section class="panel export-panel">
+
+      <div class="panel-heading">
+        <div>
+          <span class="panel-index">04 / EXPORT</span>
+          <h3>VIDEO GENERATOR</h3>
+        </div>
+
+        <span class="export-tag">MEDIA RECORDER</span>
+      </div>
+
+      <div class="export-information">
+
+        <div class="export-info-item">
+          <span class="info-icon">▣</span>
+          <div>
+            <strong>CANVAS CAPTURE</strong>
+            <small>Hanya area timer yang direkam.</small>
+          </div>
+        </div>
+
+        <div class="export-info-item">
+          <span class="info-icon">◈</span>
+          <div>
+            <strong>30 FPS</strong>
+            <small>Target frame rate ekspor.</small>
+          </div>
+        </div>
+
+        <div class="export-info-item">
+          <span class="info-icon">⬇</span>
+          <div>
+            <strong>WEBM / MP4</strong>
+            <small>Format mengikuti dukungan browser.</small>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="export-warning">
+        <strong>NOTE:</strong>
+        Transparansi hasil video bergantung pada dukungan browser
+        dan codec. Background transparan pada canvas tidak selalu
+        dipertahankan oleh hasil rekaman.
+      </div>
+
+      <button
+        type="button"
+        id="downloadButton"
+        class="download-button"
+        disabled
+      >
+        <span class="download-icon" aria-hidden="true">⇩</span>
+
+        <span class="download-text">
+          <strong>DOWNLOAD TIMER VIDEO</strong>
+          <small>EXPORT YOUR KCAL ANIMATION</small>
+        </span>
+
+        <span class="download-arrow" aria-hidden="true">→</span>
+      </button>
+
+      <p class="export-footnote">
+        Tombol download akan aktif setelah proses timer selesai
+        dan rekaman berhasil dibuat.
+      </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+      <div class="footer-line"></div>
+
+      <p>
+        KCAL TIMER GENERATOR
+        <span>•</span>
+        VISUAL WORKOUT EDITING TOOL
+      </p>
+
+      <small>
+        Animasi KCAL bersifat visual untuk kebutuhan editing,
+        bukan pengukuran kalori biologis secara aktual.
+      </small>
+
+      <small class="footer-version">
+        SYSTEM VERSION 1.2
+      </small>
+
+    </footer>
+
+  </main>
+
+
+  <!-- JAVASCRIPT -->
+  <script src="script.js"></script>
+
+  <!-- COLOR PALETTE INITIALIZATION -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("[data-color-panel]").forEach(panel => {
+        const item = panel.dataset.colorItem;
+
+        if (
+          typeof createColorPalette === "function" &&
+          item
+        ) {
+          createColorPalette(panel, item);
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
