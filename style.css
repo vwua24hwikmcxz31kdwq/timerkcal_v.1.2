@@ -1491,3 +1491,45 @@ select:focus-visible {
     }
 
 }
+
+/* =========================================
+   TYPOGRAPHY SLIDER VALUE FIX
+========================================= */
+
+.range-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.range-value {
+    min-width: 65px;
+    padding: 6px 10px;
+
+    text-align: center;
+
+    color: #00eaff;
+    background: rgba(0, 207, 255, 0.10);
+
+    border: 1px solid rgba(0, 207, 255, 0.35);
+    border-radius: 6px;
+
+    font-family: "Orbitron", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+
+    text-shadow: 0 0 8px rgba(0, 207, 255, 0.65);
+    box-shadow: 0 0 10px rgba(0, 207, 255, 0.08);
+}
+
+.range-setting input[type="range"] {
+    display: block;
+    width: 100%;
+    margin: 12px 0 8px;
+    cursor: pointer;
+}
+
+.range-setting input[type="range"]:active {
+    filter: brightness(1.3);
+}
