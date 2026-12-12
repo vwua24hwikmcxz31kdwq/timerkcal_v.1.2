@@ -1,65 +1,97 @@
 
-/* =========================================================
+/* =====================================================
    KCAL TIMER GENERATOR
-   Version : 1.3 - Integrated Fix
-   Engine  : Vanilla JavaScript
-   Hosting : GitHub Pages
-========================================================= */
+   JavaScript - Complete Version 2.0
+   ===================================================== */
 
 "use strict";
 
-/* =========================================================
-   01. CONFIGURATION
-========================================================= */
+/* =====================================================
+   1. CONFIGURATION
+===================================================== */
 
 const CONFIG = {
+    welcomeDuration: 5000,
+    welcomeFadeDuration: 850,
     defaultTarget: 235.5,
-    defaultDuration: 600,
+    defaultDuration: 10,
+    defaultRatio: "1:1",
 
-    defaultColors: {
-        circle: "#FFFFFF",
-        progress: "#FF8A27",
-        background: "#8CCFF4",
-        text: "#111827"
+    ratios: {
+        "1:1": { width: 1080, height: 1080 },
+        "16:9": { width: 1920, height: 1080 },
+        "9:16": { width: 1080, height: 1920 },
+        "4:3": { width: 1440, height: 1080 }
     },
 
-    defaultTypography: {
-        numberSize: 92,
-        labelSize: 25,
-        font: "Arial"
-    },
-
-    video: {
-        fps: 30,
-        bitrate: 8000000
-    },
-
-    canvasRatios: {
-        "1:1": [1080, 1080],
-        "16:9": [1920, 1080],
-        "9:16": [1080, 1920],
-        "4:3": [1440, 1080]
-    },
-
-    palettes: [
-        "#FF3B30",
-        "#FFD60A",
-        "#30D158",
-        "#003B8E",
-        "#64D2FF",
-        "#000000",
-        "#FFFFFF",
-        "#FF8A27",
-        "#8AF59A",
-        "#BF5AF2",
-        "#FF69B4",
-        "#8E8E93"
-    ]
+    colors: {
+        red: [
+            "#ff0000", "#ff3333", "#cc0000", "#ff6666",
+            "#990000", "#ff8080", "#e60026", "#ff1744",
+            "#b71c1c", "#ff5252", "#d50000", "#ff8a80"
+        ],
+        yellow: [
+            "#ffff00", "#ffeb3b", "#fbc02d", "#ffc107",
+            "#fff176", "#f9a825", "#ffca28", "#fdd835",
+            "#fff59d", "#ffea00", "#ffd600", "#f57f17"
+        ],
+        green: [
+            "#00ff00", "#00cc00", "#008000", "#4caf50",
+            "#00e676", "#00c853", "#76ff03", "#64dd17",
+            "#2e7d32", "#8bc34a", "#a5d6a7", "#00ff88"
+        ],
+        darkblue: [
+            "#000080", "#000066", "#001f5b", "#003366",
+            "#002244", "#0d47a1", "#123456", "#191970",
+            "#00008b", "#003399", "#001144", "#0a192f"
+        ],
+        lightblue: [
+            "#00bfff", "#03a9f4", "#29b6f6", "#40c4ff",
+            "#81d4fa", "#80deea", "#00e5ff", "#18ffff",
+            "#4fc3f7", "#039be5", "#b3e5fc", "#00ccff"
+        ],
+        black: [
+            "#000000", "#111111", "#151515", "#202020",
+            "#252525", "#303030", "#080808", "#181818",
+            "#212121", "#292929", "#101010", "#383838"
+        ],
+        white: [
+            "#ffffff", "#eeeeee", "#dddddd", "#f5f5f5",
+            "#fafafa", "#e0e0e0", "#cccccc", "#f0f0f0",
+            "#fffafa", "#f8f8ff", "#e6e6e6", "#ffffff"
+        ],
+        orange: [
+            "#ff9800", "#ff5722", "#ff6d00", "#ffab00",
+            "#ff9100", "#ff7043", "#ff8f00", "#ff3d00",
+            "#e65100", "#ffa726", "#ffcc80", "#ffb74d"
+        ],
+        lightgreen: [
+            "#8bc34a", "#9ccc65", "#aed581", "#c5e1a5",
+            "#b2ff59", "#ccff90", "#76ff03", "#aeea00",
+            "#dcedc8", "#7cb342", "#a5d6a7", "#c6ff00"
+        ],
+        purple: [
+            "#800080", "#9c27b0", "#673ab7", "#7e57c2",
+            "#b388ff", "#aa00ff", "#6200ea", "#8e24aa",
+            "#4a148c", "#d500f9", "#ce93d8", "#9575cd"
+        ],
+        pink: [
+            "#ff69b4", "#ff1493", "#f50057", "#ff4081",
+            "#f48fb1", "#f8bbd0", "#ec407a", "#ff80ab",
+            "#c2185b", "#ff5ca8", "#ffb6c1", "#f06292"
+        ],
+        gray: [
+            "#808080", "#9e9e9e", "#bdbdbd", "#616161",
+            "#757575", "#424242", "#aaaaaa", "#d6d6d6",
+            "#555555", "#888888", "#eeeeee", "#333333"
+        ]
+    }
 };
 
-/* =========================================================
-   02. APPLICATION STATE
-========================================================= */
+
+/* =====================================================
+   2. APPLICATION STATE
+===================================================== */
 
 const state = {
     status: "IDLE",
@@ -74,41 +106,50 @@ const state = {
     kcal: 0,
     progress: 0,
 
-    colors: { ...CONFIG.defaultColors },
-    typography: { ...CONFIG.defaultTypography },
+    ratio: CONFIG.defaultRatio,
 
-    ratio: "1:1",
+    colors: {
+        background: "transparent",
+        circle: "#080808",
+        progress: "#00d9ff",
+        text: "#ffffff"
+    },
+
+    typography: {
+        numberSize: 92,
+        labelSize: 25,
+        font: "Arial"
+    },
 
     recording: false,
     recorder: null,
     recordingStream: null,
     recordedChunks: [],
-    recordingMime: "",
-
-    exportReady: false
+    recordingMime: ""
 };
 
-/* =========================================================
-   03. DOM ELEMENTS
-========================================================= */
+
+/* =====================================================
+   3. DOM ELEMENTS
+===================================================== */
 
 const DOM = {
     canvas: document.getElementById("timerCanvas"),
 
-    targetInput: document.getElementById("targetKcal"),
-    durationInput: document.getElementById("durationMinutes"),
+    target: document.getElementById("targetKcal"),
+    duration: document.getElementById("durationMinutes"),
 
-    playButton: document.getElementById("playButton"),
-    pauseButton: document.getElementById("pauseButton"),
-    resumeButton: document.getElementById("resumeButton"),
-    restartButton: document.getElementById("restartButton"),
+    play: document.getElementById("playButton"),
+    pause: document.getElementById("pauseButton"),
+    resume: document.getElementById("resumeButton"),
+    restart: document.getElementById("restartButton"),
 
     numberSize: document.getElementById("numberSize"),
     labelSize: document.getElementById("labelSize"),
-    fontSelect: document.getElementById("fontSelect"),
+    font: document.getElementById("fontSelect"),
 
-    ratioSelect: document.getElementById("ratioSelect"),
-    downloadButton: document.getElementById("downloadButton"),
+    ratio: document.getElementById("ratioSelect"),
+    download: document.getElementById("downloadButton"),
 
     notification: document.getElementById("notification"),
     notificationTitle: document.getElementById("notificationTitle"),
@@ -117,99 +158,43 @@ const DOM = {
     matrixCanvas: document.getElementById("matrixCanvas")
 };
 
-const ctx = DOM.canvas?.getContext("2d", { alpha: true });
+const ctx = DOM.canvas
+    ? DOM.canvas.getContext("2d", { alpha: true })
+    : null;
 
-/* =========================================================
-   04. FONT CONFIGURATION
-========================================================= */
 
-const FONT_MAP = {
-    "Arial": "Arial, sans-serif",
-    "Verdana": "Verdana, sans-serif",
-    "Tahoma": "Tahoma, sans-serif",
-    "Georgia": "Georgia, serif",
-    "Impact": "Impact, sans-serif",
-    "Courier New": "'Courier New', monospace",
-    "Orbitron": "'Orbitron', sans-serif",
-    "Rajdhani": "'Rajdhani', sans-serif"
-};
-
-function normalizeFont(value) {
-    if (!value) return FONT_MAP.Arial;
-
-    const cleaned = String(value)
-        .replace(/['"]/g, "")
-        .trim();
-
-    // Mendukung value HTML lama, misalnya:
-    // 'Orbitron, sans-serif'
-    const fontName = Object.keys(FONT_MAP).find(name =>
-        cleaned.toLowerCase().startsWith(name.toLowerCase())
-    );
-
-    return fontName ? FONT_MAP[fontName] : FONT_MAP.Arial;
-}
-
-function getFontName(value) {
-    const cleaned = String(value || "")
-        .replace(/['"]/g, "")
-        .trim();
-
-    return Object.keys(FONT_MAP).find(name =>
-        cleaned.toLowerCase().startsWith(name.toLowerCase())
-    ) || "Arial";
-}
-
-function loadGoogleFont(fontName) {
-    if (!["Orbitron", "Rajdhani"].includes(fontName)) {
-        return Promise.resolve();
-    }
-
-    const fontId = `google-font-${fontName.toLowerCase()}`;
-
-    if (!document.getElementById(fontId)) {
-        const link = document.createElement("link");
-
-        link.id = fontId;
-        link.rel = "stylesheet";
-        link.href = fontName === "Orbitron"
-            ? "https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap"
-            : "https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap";
-
-        document.head.appendChild(link);
-    }
-
-    if (document.fonts?.load) {
-        return document.fonts.load(`700 32px "${fontName}"`)
-            .catch(() => {});
-    }
-
-    return Promise.resolve();
-}
-
-/* =========================================================
-   05. UTILITY FUNCTIONS
-========================================================= */
-
-function parseNumber(value) {
-    if (typeof value === "number") return value;
-
-    return Number(
-        String(value)
-            .trim()
-            .replace(",", ".")
-    );
-}
-
-function formatKcal(value) {
-    return Number(value).toFixed(1).replace(".", ",");
-}
+/* =====================================================
+   4. UTILITY FUNCTIONS
+===================================================== */
 
 function clamp(value, min, max) {
     return Math.min(Math.max(value, min), max);
 }
 
-function notify(title, message, type = "info") {
+function formatKcal(value) {
+    return value.toFixed(1).replace(".", ",");
+}
+
+function getFontName(font) {
+    const safeFonts = [
+        "Arial",
+        "Verdana",
+        "Tahoma",
+        "Georgia",
+        "Impact",
+        "Courier New",
+        "Orbitron",
+        "Rajdhani"
+    ];
+
+    return safeFonts.includes(font) ? font : "Arial";
+}
+
+function getCanvasRatio() {
+    return CONFIG.ratios[state.ratio] || CONFIG.ratios["1:1"];
+}
+
+function notify(title, message) {
     if (!DOM.notification) return;
 
     if (DOM.notificationTitle) {
@@ -220,81 +205,90 @@ function notify(title, message, type = "info") {
         DOM.notificationMessage.textContent = message;
     }
 
-    DOM.notification.dataset.type = type;
     DOM.notification.classList.add("show");
 
     clearTimeout(notify.timeout);
 
     notify.timeout = setTimeout(() => {
         DOM.notification.classList.remove("show");
-    }, 4500);
+    }, 3000);
 }
 
-/* =========================================================
-   06. CANVAS INITIALIZATION
-========================================================= */
+
+/* =====================================================
+   5. WELCOME SCREEN
+===================================================== */
+
+function initWelcomeScreen() {
+    const welcome = document.getElementById("welcomeScreen");
+
+    if (!welcome) return;
+
+    const progressBar = welcome.querySelector(".welcome-progress-bar");
+
+    if (progressBar) {
+        progressBar.style.animation = "none";
+        void progressBar.offsetWidth;
+        progressBar.style.animation =
+            `welcomeProgress ${CONFIG.welcomeDuration}ms linear forwards`;
+    }
+
+    setTimeout(() => {
+        welcome.classList.add("hide");
+
+        setTimeout(() => {
+            welcome.remove();
+        }, CONFIG.welcomeFadeDuration);
+
+    }, CONFIG.welcomeDuration);
+}
+
+
+/* =====================================================
+   6. CANVAS SETUP
+===================================================== */
 
 function initCanvas() {
     if (!DOM.canvas || !ctx) {
-        console.error("Timer canvas tidak ditemukan.");
+        console.error("Elemen timerCanvas tidak ditemukan.");
         return;
     }
 
-    const selectedRatio = DOM.ratioSelect?.value || "1:1";
-
-    setCanvasRatio(
-        CONFIG.canvasRatios[selectedRatio]
-            ? selectedRatio
-            : "1:1"
-    );
-}
-
-function setCanvasRatio(ratio) {
-    const dimensions = CONFIG.canvasRatios[ratio];
-
-    if (!dimensions || !DOM.canvas) return;
-
-    const [width, height] = dimensions;
-
-    DOM.canvas.width = width;
-    DOM.canvas.height = height;
-
-    state.ratio = ratio;
+    DOM.canvas.width = 1080;
+    DOM.canvas.height = 1080;
 
     drawTimer();
 }
 
-function getCanvasGeometry() {
-    const width = DOM.canvas.width;
-    const height = DOM.canvas.height;
+function setCanvasRatio() {
+    const dimensions = getCanvasRatio();
 
-    const size = Math.min(width, height);
+    if (!DOM.canvas) return;
 
-    return {
-        width,
-        height,
-        centerX: width / 2,
-        centerY: height / 2,
-        radius: size * 0.37,
-        lineWidth: size * 0.025
-    };
+    DOM.canvas.width = dimensions.width;
+    DOM.canvas.height = dimensions.height;
+
+    drawTimer();
 }
 
-/* =========================================================
-   07. DRAW TIMER
-========================================================= */
+
+/* =====================================================
+   7. DRAW TIMER
+===================================================== */
 
 function drawTimer() {
     if (!ctx || !DOM.canvas) return;
 
-    const {
-        width,
-        height,
-        centerX,
-        centerY,
-        radius,
-        lineWidth
-    } = getCanvasGeometry();
+    const width = DOM.canvas.width;
+    const height = DOM.canvas.height;
+
+    const centerX = width / 2;
+    const centerY = height / 2;
+
+    const size = Math.min(width, height);
+
+    const radius = size * 0.36;
+    const lineWidth = size * 0.045;
 
     ctx.clearRect(0, 0, width, height);
 
@@ -306,530 +300,390 @@ function drawTimer() {
 
     // Main circle
     ctx.beginPath();
-    ctx.arc(
-        centerX,
-        centerY,
-        radius - lineWidth,
-        0,
-        Math.PI * 2
-    );
-
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
     ctx.fillStyle = state.colors.circle;
     ctx.fill();
 
-    // Progress ring background
+    // Base progress ring
     ctx.beginPath();
     ctx.arc(
         centerX,
         centerY,
         radius,
-        0,
-        Math.PI * 2
+        -Math.PI / 2,
+        Math.PI * 1.5
     );
 
-    ctx.strokeStyle = "rgba(120,120,120,0.20)";
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
     ctx.lineWidth = lineWidth;
     ctx.stroke();
 
     // Progress ring
     if (state.progress > 0) {
-        const startAngle = -Math.PI / 2;
         const endAngle =
-            startAngle + Math.PI * 2 * state.progress;
+            -Math.PI / 2 + (Math.PI * 2 * state.progress);
 
         ctx.beginPath();
         ctx.arc(
             centerX,
             centerY,
             radius,
-            startAngle,
+            -Math.PI / 2,
             endAngle
         );
 
         ctx.strokeStyle = state.colors.progress;
         ctx.lineWidth = lineWidth;
         ctx.lineCap = "round";
+
+        ctx.shadowColor = state.colors.progress;
+        ctx.shadowBlur = size * 0.025;
+
         ctx.stroke();
+
+        ctx.shadowBlur = 0;
     }
 
-    // Pastikan font selalu dibaca dari state terbaru.
-    const fontFamily = normalizeFont(state.typography.font);
+    // KCAL number
+    const font = getFontName(state.typography.font);
 
-    ctx.save();
-
-    ctx.fillStyle = state.colors.text;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    // Angka KCAL
+    ctx.fillStyle = state.colors.text;
     ctx.font =
-        `700 ${state.typography.numberSize}px ${fontFamily}`;
+        `bold ${state.typography.numberSize * size / 1080}px "${font}"`;
 
     ctx.fillText(
         formatKcal(state.kcal),
         centerX,
-        centerY - state.typography.labelSize * 0.35
+        centerY - size * 0.025
     );
 
-    // Label KCAL
+    // KCAL label
     ctx.font =
-        `600 ${state.typography.labelSize}px ${fontFamily}`;
+        `bold ${state.typography.labelSize * size / 1080}px "${font}"`;
+
+    ctx.globalAlpha = 0.75;
 
     ctx.fillText(
         "KCAL",
         centerX,
-        centerY + state.typography.numberSize * 0.65
+        centerY + size * 0.085
     );
 
-    ctx.restore();
+    ctx.globalAlpha = 1;
 }
 
-/* =========================================================
-   08. TIMER ENGINE
-========================================================= */
 
-function getElapsedTime() {
-    if (state.status === "RUNNING") {
-        return Math.min(
-            state.elapsed +
-            (performance.now() - state.startTimestamp) / 1000,
-            state.duration
-        );
-    }
+/* =====================================================
+   8. TIMER ENGINE
+===================================================== */
 
-    return state.elapsed;
-}
-
-function updateTimer() {
+function updateTimer(timestamp) {
     if (state.status !== "RUNNING") return;
 
-    const elapsedNow = getElapsedTime();
+    if (state.startTimestamp === null) {
+        state.startTimestamp = timestamp - state.elapsed;
+    }
 
-    state.progress = clamp(
-        elapsedNow / state.duration,
-        0,
-        1
-    );
+    state.elapsed = timestamp - state.startTimestamp;
 
-    state.kcal = Math.min(
-        state.target * state.progress,
-        state.target
-    );
+    const durationMs = state.duration * 60 * 1000;
+
+    state.elapsed = clamp(state.elapsed, 0, durationMs);
+
+    state.progress = durationMs > 0
+        ? state.elapsed / durationMs
+        : 0;
+
+    state.kcal = state.target * state.progress;
 
     drawTimer();
 
-    if (elapsedNow >= state.duration) {
+    if (state.elapsed >= durationMs) {
         completeTimer();
         return;
     }
 
-    state.animationFrame =
-        requestAnimationFrame(updateTimer);
+    state.animationFrame = requestAnimationFrame(updateTimer);
 }
 
-/* =========================================================
-   09. TIMER CONTROLS
-========================================================= */
-
 function startTimer() {
-    if (
-        state.status === "RUNNING" ||
-        state.status === "PAUSED"
-    ) {
-        return;
-    }
+    if (state.status === "RUNNING") return;
 
-    const target = parseNumber(DOM.targetInput?.value);
-    const minutes = parseNumber(DOM.durationInput?.value);
+    const target = Number(DOM.target?.value);
+    const duration = Number(DOM.duration?.value);
 
     if (!Number.isFinite(target) || target <= 0) {
-        notify(
-            "TARGET TIDAK VALID",
-            "Masukkan target KCAL lebih besar dari nol.",
-            "error"
-        );
+        notify("INPUT ERROR", "Masukkan target KCAL yang valid.");
         return;
     }
 
-    if (!Number.isFinite(minutes) || minutes <= 0) {
-        notify(
-            "DURASI TIDAK VALID",
-            "Masukkan durasi dalam satuan menit.",
-            "error"
-        );
+    if (!Number.isFinite(duration) || duration <= 0) {
+        notify("INPUT ERROR", "Masukkan durasi yang valid.");
         return;
     }
 
     state.target = target;
-    state.duration = minutes * 60;
+    state.duration = duration;
 
     state.elapsed = 0;
     state.kcal = 0;
     state.progress = 0;
 
-    state.startTimestamp = performance.now();
+    state.startTimestamp = null;
     state.status = "RUNNING";
-    state.exportReady = false;
 
-    drawTimer();
-    startRecording();
+    state.animationFrame = requestAnimationFrame(updateTimer);
 
     updateControlButtons();
-    updateTimer();
 
-    notify(
-        "TIMER DIMULAI",
-        "Perhitungan KCAL sedang berjalan.",
-        "success"
-    );
+    notify("TIMER STARTED", "Timer mulai berjalan.");
 }
 
 function pauseTimer() {
     if (state.status !== "RUNNING") return;
 
-    state.elapsed = getElapsedTime();
-
-    state.progress = clamp(
-        state.elapsed / state.duration,
-        0,
-        1
-    );
-
-    state.kcal = Math.min(
-        state.target * state.progress,
-        state.target
-    );
+    state.status = "PAUSED";
 
     cancelAnimationFrame(state.animationFrame);
 
     state.animationFrame = null;
     state.startTimestamp = null;
-    state.status = "PAUSED";
 
-    pauseRecording();
-
-    drawTimer();
     updateControlButtons();
 
-    notify(
-        "TIMER DIJEDA",
-        "Perhitungan KCAL dihentikan sementara.",
-        "warning"
-    );
+    notify("TIMER PAUSED", "Timer berhasil dijeda.");
 }
 
 function resumeTimer() {
     if (state.status !== "PAUSED") return;
 
-    state.startTimestamp = performance.now();
     state.status = "RUNNING";
+    state.startTimestamp = null;
 
-    resumeRecording();
+    state.animationFrame = requestAnimationFrame(updateTimer);
 
     updateControlButtons();
-    updateTimer();
 
-    notify(
-        "TIMER DILANJUTKAN",
-        "Perhitungan dilanjutkan dari posisi terakhir.",
-        "success"
-    );
+    notify("TIMER RESUMED", "Timer dilanjutkan.");
 }
 
 function restartTimer() {
     cancelAnimationFrame(state.animationFrame);
-    state.animationFrame = null;
 
-    // Hentikan dan buang rekaman yang sedang berlangsung.
-    stopRecording(true);
+    state.animationFrame = null;
 
     state.status = "IDLE";
     state.elapsed = 0;
-    state.kcal = 0;
-    state.progress = 0;
     state.startTimestamp = null;
 
-    state.recordedChunks = [];
-    state.exportReady = false;
+    state.kcal = 0;
+    state.progress = 0;
 
     drawTimer();
     updateControlButtons();
 
-    notify(
-        "TIMER DIULANG",
-        "Timer kembali ke kondisi awal.",
-        "info"
-    );
+    notify("TIMER RESTARTED", "Timer kembali ke awal.");
 }
 
 function completeTimer() {
     cancelAnimationFrame(state.animationFrame);
-    state.animationFrame = null;
 
-    state.elapsed = state.duration;
+    state.animationFrame = null;
+    state.status = "COMPLETED";
+
+    state.elapsed = state.duration * 60 * 1000;
     state.kcal = state.target;
     state.progress = 1;
-
-    state.startTimestamp = null;
-    state.status = "COMPLETED";
 
     drawTimer();
     updateControlButtons();
 
-    stopRecording(false);
-
-    notify(
-        "TARGET TERCAPAI",
-        `Target ${formatKcal(state.target)} KCAL berhasil dicapai.`,
-        "success"
-    );
+    notify("TIMER COMPLETED", "Target KCAL berhasil tercapai.");
 }
 
-/* =========================================================
-   10. BUTTON STATES
-========================================================= */
+
+/* =====================================================
+   9. CONTROL BUTTONS
+===================================================== */
 
 function updateControlButtons() {
-    if (DOM.playButton) {
-        DOM.playButton.disabled =
-            state.status === "RUNNING" ||
-            state.status === "PAUSED";
+    if (DOM.play) {
+        DOM.play.disabled = state.status !== "IDLE";
     }
 
-    if (DOM.pauseButton) {
-        DOM.pauseButton.disabled =
-            state.status !== "RUNNING";
+    if (DOM.pause) {
+        DOM.pause.disabled = state.status !== "RUNNING";
     }
 
-    if (DOM.resumeButton) {
-        DOM.resumeButton.disabled =
-            state.status !== "PAUSED";
+    if (DOM.resume) {
+        DOM.resume.disabled = state.status !== "PAUSED";
     }
 
-    // Tombol restart selalu aktif.
-    if (DOM.restartButton) {
-        DOM.restartButton.disabled = false;
-    }
-
-    if (DOM.downloadButton) {
-        DOM.downloadButton.disabled = !state.exportReady;
+    // Restart selalu bisa digunakan.
+    if (DOM.restart) {
+        DOM.restart.disabled = false;
     }
 }
 
-/* =========================================================
-   11. COLOR CUSTOMIZATION
-========================================================= */
 
-function changeColor(item, color) {
-    const allowedItems = [
-        "circle",
-        "progress",
-        "background",
-        "text"
-    ];
+/* =====================================================
+   10. COLOR PALETTE
+===================================================== */
 
-    if (!allowedItems.includes(item)) return;
+function createColorPalette() {
+    const panels = document.querySelectorAll("[data-color-panel]");
 
-    state.colors[item] = color;
+    panels.forEach(panel => {
+        const category = panel.dataset.colorPanel;
+        const item = panel.dataset.colorItem || category;
 
-    drawTimer();
-    updateColorPreview(item, color);
-}
+        panel.innerHTML = "";
 
-function updateColorPreview(item, color) {
-    const previewMap = {
-        circle: ".circle-preview",
-        progress: ".progress-preview",
-        background: ".background-preview",
-        text: ".text-preview"
-    };
+        if (item === "background") {
+            const transparentButton = document.createElement("button");
 
-    const preview = document.querySelector(previewMap[item]);
+            transparentButton.type = "button";
+            transparentButton.className = "color-option transparent-option";
+            transparentButton.title = "Transparent";
 
-    if (!preview) return;
+            transparentButton.addEventListener("click", () => {
+                setColor(item, "transparent");
+            });
 
-    if (color === "transparent") {
-        preview.style.background =
-            "repeating-conic-gradient(#fff 0% 25%, #888 0% 50%) 50% / 12px 12px";
-    } else {
-        preview.style.background = color;
-    }
-}
-
-function createColorPalette(container, item) {
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    const colors = [...CONFIG.palettes];
-
-    if (item === "background") {
-        colors.push("transparent");
-    }
-
-    colors.forEach(color => {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "color-option";
-        button.dataset.color = color;
-        button.dataset.item = item;
-
-        if (color === "transparent") {
-            button.classList.add("transparent-option");
-            button.textContent = "NONE";
-            button.setAttribute("aria-label", "Transparan");
-        } else {
-            button.style.backgroundColor = color;
-            button.setAttribute("aria-label", color);
-            button.title = color;
+            panel.appendChild(transparentButton);
         }
 
-        button.addEventListener("click", () => {
-            changeColor(item, color);
+        const colors = CONFIG.colors[category] || [];
 
-            container.querySelectorAll(".color-option")
-                .forEach(option => option.classList.remove("active"));
+        colors.forEach(color => {
+            const button = document.createElement("button");
 
-            button.classList.add("active");
+            button.type = "button";
+            button.className = "color-option";
+            button.style.backgroundColor = color;
+            button.title = color;
 
-            notify(
-                "COLOR UPDATED",
-                `Warna ${item.toUpperCase()} berhasil diubah.`,
-                "success"
-            );
+            button.addEventListener("click", () => {
+                setColor(item, color);
+            });
+
+            panel.appendChild(button);
         });
+    });
+}
 
-        container.appendChild(button);
+function setColor(type, color) {
+    if (!Object.prototype.hasOwnProperty.call(state.colors, type)) {
+        return;
+    }
+
+    state.colors[type] = color;
+
+    drawTimer();
+
+    document.querySelectorAll("[data-color-panel]").forEach(panel => {
+        const item = panel.dataset.colorItem ||
+            panel.dataset.colorPanel;
+
+        if (item !== type) return;
+
+        panel.querySelectorAll(".color-option").forEach(button => {
+            const selected = type === "background" &&
+                color === "transparent"
+                ? button.classList.contains("transparent-option")
+                : button.title === color;
+
+            button.classList.toggle("active", selected);
+        });
     });
 }
 
 function initializeColorControls() {
-    document.querySelectorAll("[data-color-panel]")
-        .forEach(panel => {
-            const item =
-                panel.dataset.colorItem ||
-                panel.dataset.colorPanel;
+    createColorPalette();
 
-            if (item) {
-                createColorPalette(panel, item);
-            }
-        });
+    document.querySelectorAll("[data-color-trigger]").forEach(trigger => {
+        trigger.addEventListener("click", () => {
+            const target = trigger.dataset.colorTrigger;
 
-    document.querySelectorAll("[data-color-trigger]")
-        .forEach(trigger => {
-            trigger.addEventListener("click", () => {
-                const item = trigger.dataset.colorTrigger;
+            document.querySelectorAll("[data-color-panel]").forEach(panel => {
+                const item = panel.dataset.colorItem ||
+                    panel.dataset.colorPanel;
 
-                const panel = document.querySelector(
-                    `[data-color-item="${item}"]`
-                ) || document.querySelector(
-                    `[data-color-panel="${item}"]`
-                );
-
-                if (!panel) return;
-
-                const willOpen = panel.hidden ||
-                    !panel.classList.contains("open");
-
-                // Tutup panel lainnya.
-                document.querySelectorAll("[data-color-panel]")
-                    .forEach(otherPanel => {
-                        otherPanel.hidden = true;
-                        otherPanel.classList.remove("open");
-                    });
-
-                if (willOpen) {
-                    panel.hidden = false;
-                    panel.classList.add("open");
+                if (item === target) {
+                    panel.classList.toggle("open");
+                } else {
+                    panel.classList.remove("open");
                 }
-
-                trigger.setAttribute(
-                    "aria-expanded",
-                    String(willOpen)
-                );
             });
         });
+    });
 }
 
-/* =========================================================
-   12. TYPOGRAPHY CUSTOMIZATION
-========================================================= */
 
-function changeNumberSize(size) {
-    const value = Number(size);
-
-    if (!Number.isFinite(value)) return;
-
-    state.typography.numberSize = clamp(value, 20, 300);
-
-    drawTimer();
-}
-
-function changeLabelSize(size) {
-    const value = Number(size);
-
-    if (!Number.isFinite(value)) return;
-
-    state.typography.labelSize = clamp(value, 10, 150);
-
-    drawTimer();
-}
-
-async function changeFont(font) {
-    const fontName = getFontName(font);
-
-    state.typography.font = FONT_MAP[fontName];
-
-    await loadGoogleFont(fontName);
-
-    drawTimer();
-
-    notify(
-        "FONT UPDATED",
-        `Jenis font berhasil diubah menjadi ${fontName}.`,
-        "success"
-    );
-}
+/* =====================================================
+   11. TYPOGRAPHY CONTROLS
+===================================================== */
 
 function initializeTypographyControls() {
     if (DOM.numberSize) {
-        DOM.numberSize.value =
-            state.typography.numberSize;
+        DOM.numberSize.addEventListener("input", () => {
+            state.typography.numberSize =
+                clamp(Number(DOM.numberSize.value), 20, 300);
 
-        DOM.numberSize.addEventListener("input", event => {
-            changeNumberSize(event.target.value);
+            drawTimer();
         });
     }
 
     if (DOM.labelSize) {
-        DOM.labelSize.value =
-            state.typography.labelSize;
+        DOM.labelSize.addEventListener("input", () => {
+            state.typography.labelSize =
+                clamp(Number(DOM.labelSize.value), 10, 150);
 
-        DOM.labelSize.addEventListener("input", event => {
-            changeLabelSize(event.target.value);
+            drawTimer();
         });
     }
 
-    if (DOM.fontSelect) {
-        const initialFont = getFontName(DOM.fontSelect.value);
-
-        state.typography.font = FONT_MAP[initialFont];
-
-        DOM.fontSelect.addEventListener("change", event => {
-            changeFont(event.target.value);
+    if (DOM.font) {
+        DOM.font.addEventListener("change", () => {
+            state.typography.font = getFontName(DOM.font.value);
+            drawTimer();
         });
-
-        loadGoogleFont(initialFont).then(drawTimer);
     }
 }
 
-/* =========================================================
-   13. VIDEO RECORDING
-========================================================= */
 
-function getSupportedVideoFormat() {
-    if (!window.MediaRecorder) return null;
+/* =====================================================
+   12. RATIO SELECTOR
+===================================================== */
+
+function initializeRatioControls() {
+    if (!DOM.ratio) return;
+
+    DOM.ratio.value = state.ratio;
+
+    DOM.ratio.addEventListener("change", () => {
+        const selected = DOM.ratio.value;
+
+        if (!CONFIG.ratios[selected]) return;
+
+        state.ratio = selected;
+
+        setCanvasRatio();
+
+        notify("RATIO UPDATED", `Rasio video: ${selected}`);
+    });
+}
+
+
+/* =====================================================
+   13. VIDEO EXPORT
+===================================================== */
+
+function getSupportedVideoMime() {
+    if (!window.MediaRecorder) return "";
 
     const formats = [
         "video/webm;codecs=vp9",
@@ -839,207 +693,128 @@ function getSupportedVideoFormat() {
 
     return formats.find(type =>
         MediaRecorder.isTypeSupported(type)
-    ) || null;
+    ) || "";
 }
 
 function startRecording() {
-    if (!DOM.canvas?.captureStream) {
-        notify(
-            "RECORDING TIDAK DIDUKUNG",
-            "Browser tidak mendukung Canvas Capture Stream.",
-            "error"
-        );
+    if (!DOM.canvas) return;
+
+    if (!window.MediaRecorder ||
+        typeof DOM.canvas.captureStream !== "function") {
+        notify("EXPORT ERROR", "Browser tidak mendukung video recording.");
         return;
     }
 
-    const mimeType = getSupportedVideoFormat();
+    const mimeType = getSupportedVideoMime();
 
     if (!mimeType) {
-        notify(
-            "FORMAT TIDAK DIDUKUNG",
-            "Browser tidak menyediakan format video yang kompatibel.",
-            "error"
-        );
+        notify("EXPORT ERROR", "Format video tidak didukung browser.");
         return;
     }
 
     try {
-        const stream = DOM.canvas.captureStream(CONFIG.video.fps);
-
-        state.recordingStream = stream;
         state.recordedChunks = [];
         state.recordingMime = mimeType;
 
+        const stream = DOM.canvas.captureStream(30);
+
+        state.recordingStream = stream;
+
         const recorder = new MediaRecorder(stream, {
-            mimeType,
-            videoBitsPerSecond: CONFIG.video.bitrate
+            mimeType: mimeType
         });
 
         state.recorder = recorder;
 
         recorder.ondataavailable = event => {
-            if (event.data?.size > 0) {
+            if (event.data && event.data.size > 0) {
                 state.recordedChunks.push(event.data);
             }
         };
 
         recorder.onstop = () => {
-            stream.getTracks().forEach(track => track.stop());
-
-            if (state.recordingStream === stream) {
-                state.recordingStream = null;
-            }
-
-            if (state.recorder === recorder) {
-                state.recorder = null;
-            }
-
-            state.recording = false;
-
             if (state.recordedChunks.length > 0) {
-                state.exportReady = true;
-                updateControlButtons();
-
-                notify(
-                    "VIDEO SIAP",
-                    "Rekaman selesai dan siap diunduh.",
-                    "success"
+                const blob = new Blob(
+                    state.recordedChunks,
+                    { type: state.recordingMime }
                 );
+
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = "kcal-timer.webm";
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                notify("EXPORT COMPLETE", "Video berhasil dibuat.");
             }
+
+            cleanupRecording();
         };
 
-        recorder.onerror = error => {
-            console.error("Recording error:", error);
-
-            state.recording = false;
-            state.exportReady = false;
-
-            notify(
-                "RECORDING ERROR",
-                "Terjadi kesalahan saat merekam video.",
-                "error"
-            );
+        recorder.onerror = () => {
+            notify("RECORDING ERROR", "Terjadi kesalahan saat merekam.");
+            cleanupRecording();
         };
 
         recorder.start(250);
+
         state.recording = true;
+
+        updateExportButton();
+
+        notify("RECORDING", "Perekaman timer dimulai.");
 
     } catch (error) {
         console.error(error);
-
-        notify(
-            "GAGAL MEMULAI REKAMAN",
-            "Periksa dukungan browser untuk MediaRecorder.",
-            "error"
-        );
+        cleanupRecording();
+        notify("EXPORT ERROR", "Gagal memulai perekaman.");
     }
 }
 
-function pauseRecording() {
-    if (
-        state.recorder &&
-        state.recorder.state === "recording"
-    ) {
-        state.recorder.pause();
-    }
-}
-
-function resumeRecording() {
-    if (
-        state.recorder &&
-        state.recorder.state === "paused"
-    ) {
-        state.recorder.resume();
-    }
-}
-
-function stopRecording(discard = false) {
-    const recorder = state.recorder;
-    const stream = state.recordingStream;
-
-    if (discard) {
-        state.recordedChunks = [];
-        state.exportReady = false;
-
-        if (recorder) {
-            recorder.ondataavailable = null;
-            recorder.onstop = null;
-            recorder.onerror = null;
-        }
-
-        // Hentikan semua track agar tidak tertinggal.
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-        }
-
-        if (recorder && recorder.state !== "inactive") {
-            try {
-                recorder.stop();
-            } catch (error) {
-                console.warn("Recorder sudah berhenti.", error);
-            }
-        }
-
-        state.recorder = null;
-        state.recordingStream = null;
-        state.recording = false;
-
-        updateControlButtons();
+function stopRecording() {
+    if (!state.recorder || state.recorder.state === "inactive") {
         return;
     }
 
-    if (recorder && recorder.state !== "inactive") {
-        recorder.stop();
-    } else if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-        state.recordingStream = null;
-        state.recording = false;
-    }
+    state.recorder.stop();
+    state.recording = false;
+
+    updateExportButton();
 }
 
-/* =========================================================
-   14. VIDEO EXPORT
-========================================================= */
-
-function exportVideo() {
-    if (
-        !state.exportReady ||
-        state.recordedChunks.length === 0
-    ) {
-        notify(
-            "VIDEO BELUM SIAP",
-            "Selesaikan timer terlebih dahulu.",
-            "warning"
-        );
-        return;
+function cleanupRecording() {
+    if (state.recordingStream) {
+        state.recordingStream.getTracks().forEach(track => {
+            track.stop();
+        });
     }
 
-    const blob = new Blob(state.recordedChunks, {
-        type: state.recordingMime || "video/webm"
-    });
+    state.recordingStream = null;
+    state.recorder = null;
+    state.recording = false;
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = `KCAL-TIMER-${Date.now()}.webm`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-
-    notify(
-        "DOWNLOAD DIMULAI",
-        "File video KCAL Timer sedang disimpan.",
-        "success"
-    );
+    updateExportButton();
 }
 
-/* =========================================================
-   15. MATRIX BACKGROUND
-========================================================= */
+function updateExportButton() {
+    if (!DOM.download) return;
+
+    DOM.download.textContent = state.recording
+        ? "STOP & DOWNLOAD"
+        : "EXPORT VIDEO";
+}
+
+
+/* =====================================================
+   14. MATRIX BACKGROUND
+===================================================== */
 
 function initMatrix() {
     const canvas = DOM.matrixCanvas;
@@ -1047,27 +822,25 @@ function initMatrix() {
     if (!canvas) return;
 
     const matrixCtx = canvas.getContext("2d");
+
     if (!matrixCtx) return;
 
-    const characters =
-        "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ{}[]<>01";
-
+    const characters = "01アイウエオカキクケコサシスセソ";
     const fontSize = 14;
 
     let columns = 0;
     let drops = [];
-    let matrixAnimationFrame = null;
 
-    function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function resizeMatrix() {
+        const ratio = window.devicePixelRatio || 1;
 
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
+        canvas.width = window.innerWidth * ratio;
+        canvas.height = window.innerHeight * ratio;
 
         canvas.style.width = `${window.innerWidth}px`;
         canvas.style.height = `${window.innerHeight}px`;
 
-        matrixCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        matrixCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
         columns = Math.ceil(window.innerWidth / fontSize);
 
@@ -1078,7 +851,8 @@ function initMatrix() {
     }
 
     function drawMatrix() {
-        matrixCtx.fillStyle = "rgba(2, 8, 14, 0.09)";
+        matrixCtx.fillStyle = "rgba(0, 0, 0, 0.08)";
+
         matrixCtx.fillRect(
             0,
             0,
@@ -1086,84 +860,143 @@ function initMatrix() {
             window.innerHeight
         );
 
+        matrixCtx.fillStyle = "rgba(0, 255, 120, 0.35)";
         matrixCtx.font = `${fontSize}px monospace`;
 
         for (let i = 0; i < drops.length; i++) {
-            const character =
-                characters[Math.floor(Math.random() * characters.length)];
+            const character = characters[
+                Math.floor(Math.random() * characters.length)
+            ];
 
-            const x = i * fontSize;
-            const y = drops[i] * fontSize;
-
-            matrixCtx.fillStyle = "rgba(50, 255, 125, 0.25)";
-            matrixCtx.fillText(character, x, y);
+            matrixCtx.fillText(
+                character,
+                i * fontSize,
+                drops[i] * fontSize
+            );
 
             if (
-                y > window.innerHeight &&
-                Math.random() > 0.985
+                drops[i] * fontSize > window.innerHeight &&
+                Math.random() > 0.975
             ) {
                 drops[i] = 0;
             }
 
-            drops[i] += 0.35;
+            drops[i] += 0.5;
         }
-
-        matrixAnimationFrame = requestAnimationFrame(drawMatrix);
     }
 
-    resize();
-    window.addEventListener("resize", resize);
-    drawMatrix();
+    resizeMatrix();
+
+    window.addEventListener("resize", resizeMatrix);
+
+    setInterval(drawMatrix, 50);
 }
 
-/* =========================================================
-   16. EVENT LISTENERS
-========================================================= */
+
+/* =====================================================
+   15. EVENT LISTENERS
+===================================================== */
 
 function initEventListeners() {
-    DOM.playButton?.addEventListener("click", startTimer);
-    DOM.pauseButton?.addEventListener("click", pauseTimer);
-    DOM.resumeButton?.addEventListener("click", resumeTimer);
-    DOM.restartButton?.addEventListener("click", restartTimer);
+    DOM.play?.addEventListener("click", startTimer);
 
-    DOM.ratioSelect?.addEventListener("change", event => {
-        setCanvasRatio(event.target.value);
+    DOM.pause?.addEventListener("click", pauseTimer);
+
+    DOM.resume?.addEventListener("click", resumeTimer);
+
+    DOM.restart?.addEventListener("click", restartTimer);
+
+    DOM.download?.addEventListener("click", () => {
+        if (state.recording) {
+            stopRecording();
+        } else {
+            startRecording();
+        }
     });
 
-    DOM.downloadButton?.addEventListener("click", exportVideo);
+    document.querySelectorAll(".neon-button").forEach(button => {
+        button.addEventListener("click", () => {
+            button.classList.add("button-pressed");
+
+            setTimeout(() => {
+                button.classList.remove("button-pressed");
+            }, 150);
+        });
+    });
+
+    document.addEventListener("keydown", event => {
+        if (
+            event.target instanceof HTMLInputElement ||
+            event.target instanceof HTMLSelectElement ||
+            event.target instanceof HTMLTextAreaElement
+        ) {
+            return;
+        }
+
+        if (event.code === "Space") {
+            event.preventDefault();
+
+            if (state.status === "IDLE") {
+                startTimer();
+            } else if (state.status === "RUNNING") {
+                pauseTimer();
+            } else if (state.status === "PAUSED") {
+                resumeTimer();
+            }
+        }
+
+        if (event.key.toLowerCase() === "r") {
+            restartTimer();
+        }
+    });
 }
 
-/* =========================================================
-   17. APPLICATION INITIALIZATION
-========================================================= */
+
+/* =====================================================
+   16. INITIALIZE APPLICATION
+===================================================== */
 
 function initApp() {
+    // Welcome screen
+    initWelcomeScreen();
+
+    // Canvas
     initCanvas();
 
+    // Color customization
     initializeColorControls();
+
+    // Typography
     initializeTypographyControls();
 
-    initEventListeners();
+    // Video ratio
+    initializeRatioControls();
+
+    // Matrix background
     initMatrix();
 
+    // Buttons and events
+    initEventListeners();
+
+    // Initial state
     updateControlButtons();
+    updateExportButton();
+
     drawTimer();
 
     notify(
         "SYSTEM READY",
-        "KCAL Timer Generator berhasil diinisialisasi.",
-        "success"
+        "KCAL TIMER GENERATOR siap digunakan."
     );
 
-    console.log(
-        "%c KCAL TIMER GENERATOR ",
-        "background:#071426;color:#32D9FF;font-weight:bold;padding:8px;"
-    );
-
-    console.log("System status:", state.status);
+    console.log("KCAL TIMER GENERATOR v2.0 initialized.");
 }
 
-// Pastikan inisialisasi hanya berjalan satu kali.
+
+/* =====================================================
+   17. START APPLICATION
+===================================================== */
+
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initApp, {
         once: true
