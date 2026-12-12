@@ -278,6 +278,7 @@ function setCanvasRatio() {
    7. DRAW TIMER
 ===================================================== */
 
+
 function drawTimer() {
     if (!ctx || !DOM.canvas) return;
 
@@ -288,25 +289,24 @@ function drawTimer() {
     const centerY = height / 2;
 
     const size = Math.min(width, height);
-
     const radius = size * 0.36;
     const lineWidth = size * 0.045;
 
     ctx.clearRect(0, 0, width, height);
 
-    // Background
+    // BACKGROUND
     if (state.colors.background !== "transparent") {
         ctx.fillStyle = state.colors.background;
         ctx.fillRect(0, 0, width, height);
     }
 
-    // Main circle
+    // MAIN CIRCLE
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
     ctx.fillStyle = state.colors.circle;
     ctx.fill();
 
-    // Base progress ring
+    // BASE PROGRESS RING
     ctx.beginPath();
     ctx.arc(
         centerX,
@@ -316,11 +316,11 @@ function drawTimer() {
         Math.PI * 1.5
     );
 
-    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.strokeStyle = "rgba(255,255,255,0.15)";
     ctx.lineWidth = lineWidth;
     ctx.stroke();
 
-    // Progress ring
+    // PROGRESS RING
     if (state.progress > 0) {
         const endAngle =
             -Math.PI / 2 + (Math.PI * 2 * state.progress);
@@ -342,41 +342,125 @@ function drawTimer() {
         ctx.shadowBlur = size * 0.025;
 
         ctx.stroke();
-
         ctx.shadowBlur = 0;
     }
 
-    // KCAL number
+    // TEXT SETTINGS
     const font = getFontName(state.typography.font);
+    const scale = size / 1080;
+
+    const numberText = formatKcal(state.kcal);
+    const labelText = "KCAL";
+
+    const requestedNumberSize =
+        state.typography.numberSize * scale;
+
+    const requestedLabelSize =
+        state.typography.labelSize * scale;
+
+    // NUMBER FONT
+    ctx.font = `800 ${requestedNumberSize}px "${font}"`;
+
+    // Batasi lebar angka supaya tidak terlalu melebar.
+    const maxNumberWidth = radius * 1.55;
+    const measuredNumberWidth =
+        ctx.measureText(numberText).width;
+
+    const numberFontSize = measuredNumberWidth > maxNumberWidth
+        ? requestedNumberSize * (maxNumberWidth / measuredNumberWidth)
+        : requestedNumberSize;
+
+    ctx.font = `800 ${numberFontSize}px "${font}"`;
+
+    const numberMetrics = ctx.measureText(numberText);
+
+    const numberAscent =
+        numberMetrics.actualBoundingBoxAscent || numberFontSize * 0.75;
+
+    const numberDescent =
+        numberMetrics.actualBoundingBoxDescent || numberFontSize * 0.2;
+
+    const numberHeight = numberAscent + numberDescent;
+
+    // LABEL FONT
+    ctx.font = `900 ${requestedLabelSize}px "${font}"`;
+
+    const labelMetrics = ctx.measureText(labelText);
+
+    const labelAscent =
+        labelMetrics.actualBoundingBoxAscent || requestedLabelSize * 0.75;
+
+    const labelDescent =
+        labelMetrics.actualBoundingBoxDescent || requestedLabelSize * 0.2;
+
+    const labelHeight = labelAscent + labelDescent;
+
+    // JARAK OTOMATIS ANTARA ANGKA DAN KCAL
+    const gap = Math.max(size * 0.025, requestedLabelSize * 0.45);
+
+    // POSISI KELOMPOK TEKS DI TENGAH LINGKARAN
+    const totalTextHeight = numberHeight + gap + labelHeight;
+
+    const textTop = centerY - totalTextHeight / 2;
+
+    const numberBaseline = textTop + numberAscent;
+
+    const labelBaseline =
+        textTop + numberHeight + gap + labelAscent;
+
+    // DRAW NUMBER
+    ctx.save();
 
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textBaseline = "alphabetic";
 
     ctx.fillStyle = state.colors.text;
-    ctx.font =
-        `bold ${state.typography.numberSize * size / 1080}px "${font}"`;
+
+    ctx.font = `800 ${numberFontSize}px "${font}"`;
+
+    ctx.shadowColor = "rgba(0, 207, 255, 0.35)";
+    ctx.shadowBlur = size * 0.012;
 
     ctx.fillText(
-        formatKcal(state.kcal),
+        numberText,
         centerX,
-        centerY - size * 0.025
+        numberBaseline
     );
 
-    // KCAL label
-    ctx.font =
-        `bold ${state.typography.labelSize * size / 1080}px "${font}"`;
+    ctx.restore();
 
-    ctx.globalAlpha = 0.75;
+    // DRAW KCAL LABEL
+    ctx.save();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.font = `900 ${requestedLabelSize}px "${font}"`;
+
+    ctx.fillStyle = state.colors.text;
+
+    // Outline tipis agar tulisan tetap jelas.
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.lineWidth = Math.max(2, requestedLabelSize * 0.08);
+
+    ctx.shadowColor = "rgba(0, 207, 255, 0.5)";
+    ctx.shadowBlur = size * 0.018;
+
+    ctx.strokeText(
+        labelText,
+        centerX,
+        labelBaseline
+    );
 
     ctx.fillText(
-        "KCAL",
+        labelText,
         centerX,
-        centerY + size * 0.085
+        labelBaseline
     );
 
-    ctx.globalAlpha = 1;
+    ctx.restore();
 }
-
 
 /* =====================================================
    8. TIMER ENGINE
