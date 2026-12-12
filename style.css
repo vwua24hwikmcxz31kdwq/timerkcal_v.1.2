@@ -1490,3 +1490,38 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* COLOR BUTTON FIX */
+
+.color-option {
+  position: relative;
+  min-height: 34px;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.color-option.active {
+  outline: 2px solid #45d5ff;
+  outline-offset: 3px;
+  box-shadow: 0 0 12px rgba(0, 183, 255, 0.5);
+}
+
+.color-palette:not([hidden]) {
+  display: grid;
+}
+
+.color-trigger {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.action-button:not(:disabled) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.action-button:disabled {
+  pointer-events: none;
+}
